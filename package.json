@@ -1,0 +1,34 @@
+{
+  "name": "@tradinglookup/cli",
+  "version": "0.1.0",
+  "description": "Zero-dependency read-only CLI and Docker image for TradingLookup CC BY 4.0 open financial datasets.",
+  "type": "module",
+  "bin": {
+    "tradinglookup-cli": "./bin/tl-cli.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node ./bin/tl-cli.mjs",
+    "test": "node --test ./test/cli.test.mjs"
+  },
+  "keywords": [
+    "tradinglookup",
+    "docker",
+    "cli",
+    "market-hours",
+    "cfd-loss-rates",
+    "fomc",
+    "economic-calendar",
+    "open-data"
+  ],
+  "homepage": "https://tradinglookup.com/data/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/tradinglookup/tradinglookup.git",
+    "directory": "packages/sdks/docker-cli"
+  },
+  "author": "TradingLookup (https://tradinglookup.com/data/)",
+  "license": "MIT"
+}

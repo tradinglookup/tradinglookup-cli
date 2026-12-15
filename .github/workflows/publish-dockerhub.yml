@@ -1,0 +1,56 @@
+name: Publish Docker CLI to Docker Hub
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag_version:
+        description: "Image version tag (leave empty to read from package.json)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  publish-dockerhub:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run unit tests
+        run: npm test
+      - name: Resolve version
+        id: meta
+        run: |
+          VER="${{ inputs.tag_version }}"
+          if [[ -z "$VER" ]]; then
+            VER="$(jq -r .version package.json)"
+          fi
+          echo "version=${VER}" >> "$GITHUB_OUTPUT"
+      - name: Log in to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME || 'tradinglookup' }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v3
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+      - name: Build and push multi-arch image to Docker Hub
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: |
+            tradinglookup/cli:${{ steps.meta.outputs.version }}
+            tradinglookup/cli:latest
+      - name: Sync README to Docker Hub overview
+        uses: peter-evans/dockerhub-description@v4
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME || 'tradinglookup' }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+          repository: tradinglookup/cli
+          readme-filepath: ./README.md
